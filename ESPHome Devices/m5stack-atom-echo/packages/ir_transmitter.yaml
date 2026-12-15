@@ -23,10 +23,159 @@ infrared:
   #  remote_receiver_id: ir_rx
   #  receiver_frequency: 38kHz
 
+
+# ---------- Controls ----------
+select:
+  - platform: template
+    name: "IR Protocol"
+    id: ir_protocol
+    icon: mdi:remote
+    options:
+      - "NEC"
+      - "Samsung"
+      - "LG"
+      - "Sony"
+      - "RC5"
+      - "RC6"
+    initial_option: "NEC"
+    optimistic: true
+    entity_category: config
+
+number:
+  - platform: template
+    name: "IR Address"
+    id: ir_address
+    icon: mdi:numeric
+    min_value: 0
+    max_value: 65535
+    step: 1
+    initial_value: 0
+    optimistic: true
+    mode: box
+    entity_category: config
+  - platform: template
+    name: "IR Command"
+    id: ir_command
+    icon: mdi:numeric
+    min_value: 0
+    max_value: 65535
+    step: 1
+    initial_value: 0
+    optimistic: true
+    mode: box
+    entity_category: config
+  - platform: template
+    name: "IR Repeat Count"
+    id: ir_repeat_count
+    icon: mdi:repeat
+    min_value: 1
+    max_value: 50
+    step: 1
+    initial_value: 1
+    optimistic: true
+    mode: box
+    entity_category: config
+  - platform: template
+    name: "IR Duration (s)"
+    id: ir_duration
+    icon: mdi:timer-outline
+    min_value: 0
+    max_value: 30
+    step: 0.5
+    initial_value: 0
+    optimistic: true
+    mode: box
+    entity_category: config
+    # 0 = usar solo repeticiones
+
 button:
   - platform: template
-    name: "IR Transmit"
+    name: "IR Send"
+    id: ir_send_btn
+    icon: mdi:remote
+    #icon: mdi:send
     on_press:
-      - remote_transmitter.transmit_nec:
-          address: 0xFD01
-          command: 0x23DC
+      - script.execute: ir_send_script
+
+script:
+  - id: ir_transmit_once
+    mode: queued
+    max_runs: 5
+    then:
+      - if:
+          condition:
+            lambda: 'return id(ir_protocol).current_option() == "NEC";'
+          then:
+            - remote_transmitter.transmit_nec:
+                transmitter_id: ir_tx
+                address: !lambda 'return (uint16_t) id(ir_address).state;'
+                command: !lambda 'return (uint16_t) id(ir_command).state;'
+      - if:
+          condition:
+            lambda: 'return id(ir_protocol).current_option() == "Samsung";'
+          then:
+            - remote_transmitter.transmit_samsung:
+                transmitter_id: ir_tx
+                data: !lambda 'return ((uint32_t) id(ir_address).state << 16) | (uint32_t) id(ir_command).state;'
+      - if:
+          condition:
+            lambda: 'return id(ir_protocol).current_option() == "LG";'
+          then:
+            - remote_transmitter.transmit_lg:
+                transmitter_id: ir_tx
+                data: !lambda 'return ((uint32_t) id(ir_address).state << 16) | (uint32_t) id(ir_command).state;'
+                nbits: 28
+      - if:
+          condition:
+            lambda: 'return id(ir_protocol).current_option() == "Sony";'
+          then:
+            - remote_transmitter.transmit_sony:
+                transmitter_id: ir_tx
+                data: !lambda 'return (uint32_t) id(ir_command).state;'
+                nbits: 12
+      - if:
+          condition:
+            lambda: 'return id(ir_protocol).current_option() == "RC5";'
+          then:
+            - remote_transmitter.transmit_rc5:
+                transmitter_id: ir_tx
+                address: !lambda 'return (uint8_t) id(ir_address).state;'
+                command: !lambda 'return (uint8_t) id(ir_command).state;'
+      - if:
+          condition:
+            lambda: 'return id(ir_protocol).current_option() == "RC6";'
+          then:
+            - remote_transmitter.transmit_rc6:
+                transmitter_id: ir_tx
+                address: !lambda 'return (uint8_t) id(ir_address).state;'
+                command: !lambda 'return (uint8_t) id(ir_command).state;'
+
+  - id: ir_send_script
+    mode: single
+    then:
+      - if:
+
+          condition:
+            lambda: 'return id(ir_duration).state > 0.0f;'
+          then:
+            - lambda: |-
+                id(ir_send_start_ms) = millis();
+            - while:
+                condition:
+                  lambda: 'return (millis() - id(ir_send_start_ms)) < (uint32_t)(id(ir_duration).state * 1000.0f);'
+                then:
+                  - script.execute: ir_transmit_once
+                  - delay: 80ms
+          else:
+            # Si Duration = 0 → usar Repeat Count
+            - repeat:
+                count: !lambda 'return (int) id(ir_repeat_count).state;'
+                then:
+                  - script.execute: ir_transmit_once
+                  - delay: 50ms
+
+globals:
+  - id: ir_send_start_ms
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
