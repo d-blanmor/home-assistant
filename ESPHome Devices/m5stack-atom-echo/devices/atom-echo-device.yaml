@@ -46,4 +46,4 @@ packages:
   scripts: !include ../packages/scripts.yaml
   sensors: !include ../packages/sensors.yaml
   assistant: !include ../packages/assist_satellite.yaml
-  update: !include ../packages/update.yaml
+#  update: !include ../packages/update.yaml

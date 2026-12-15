@@ -51,4 +51,4 @@ packages:
       - ESPHome Devices/m5stack-atom-echo/packages/scripts.yaml
       - ESPHome Devices/m5stack-atom-echo/packages/sensors.yaml
       - ESPHome Devices/m5stack-atom-echo/packages/assist_satellite.yaml
-      - ESPHome Devices/m5stack-atom-echo/packages/update.yaml
+#      - ESPHome Devices/m5stack-atom-echo/packages/update.yaml
