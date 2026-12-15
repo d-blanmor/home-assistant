@@ -42,13 +42,13 @@ packages:
     ref: main
     refresh: 1d
     files:
+      # base is madatory, don't comment it out.
       - ESPHome Devices/m5stack-atom-echo/packages/base.yaml
-      - ESPHome Devices/m5stack-atom-echo/packages/wifi_api_ota.yaml
-      - ESPHome Devices/m5stack-atom-echo/packages/hardware.yaml
-      - ESPHome Devices/m5stack-atom-echo/packages/actions.yaml
-      - ESPHome Devices/m5stack-atom-echo/packages/ir_transmitter.yaml
-      - ESPHome Devices/m5stack-atom-echo/packages/voice.yaml
-      - ESPHome Devices/m5stack-atom-echo/packages/scripts.yaml
-      - ESPHome Devices/m5stack-atom-echo/packages/sensors.yaml
+      # mqtt adds the connectivity of the device to MQTT broker, and the ability to publish events to MQTT topics.
+      - ESPHome Devices/m5stack-atom-echo/packages/mqtt.yaml
+      # update adds the ability to check for updates and perform OTA updates.
+      #- ESPHome Devices/m5stack-atom-echo/packages/update.yaml
+      # assistant adds the ability to use the device as a satellite for voice assistant.
       - ESPHome Devices/m5stack-atom-echo/packages/assist_satellite.yaml
-#      - ESPHome Devices/m5stack-atom-echo/packages/update.yaml
+      # irtransmitter adds the ability to use the device as an IR transmitter.
+      - ESPHome Devices/m5stack-atom-echo/packages/ir_transmitter.yaml

@@ -38,12 +38,7 @@ substitutions:
 
 packages:
   base: !include ../packages/base.yaml
-  connectivity: !include ../packages/wifi_api_ota.yaml
-  hardware: !include ../packages/hardware.yaml
-  actions: !include ../packages/actions.yaml
-  irtransmitter: !include ../packages/ir_transmitter.yaml
-  voice: !include ../packages/voice.yaml
-  scripts: !include ../packages/scripts.yaml
-  sensors: !include ../packages/sensors.yaml
+  mqtt: !include ../packages/mqtt.yaml
+  update: !include ../packages/update.yaml
   assistant: !include ../packages/assist_satellite.yaml
-#  update: !include ../packages/update.yaml
+  irtransmitter: !include ../packages/ir_transmitter.yaml

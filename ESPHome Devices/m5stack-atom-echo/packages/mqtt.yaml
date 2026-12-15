@@ -1,0 +1,17 @@
+mqtt:
+  broker: ${mqtt_broker}
+  username: ${mqtt_user}
+  password: ${mqtt_password}
+  topic_prefix: ${mqtt_topic_prefix}
+
+script:  # https://esphome.io/components/script/
+  - id: mqtt_publish_event
+    mode: queued
+    parameters:
+      topic: string
+      payload: string
+    then:
+      - mqtt.publish:
+          topic: !lambda 'return topic;'
+          payload: !lambda 'return payload;'
+          retain: false

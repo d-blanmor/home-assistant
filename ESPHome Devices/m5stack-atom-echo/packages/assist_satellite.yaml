@@ -1,3 +1,28 @@
+i2s_audio:  # https://esphome.io/components/i2s_audio/
+  - id: i2s_audio_bus
+    i2s_lrclk_pin: ${I2S_LRCLK_PIN}
+    i2s_bclk_pin: ${I2S_BCLK_PIN}
+
+microphone:  # https://esphome.io/components/microphone/i2s_audio/
+  - platform: i2s_audio
+    id: echo_microphone
+    adc_type: external
+    i2s_din_pin: ${I2S_DIN_PIN}
+    channel: stereo
+    pdm: true
+    sample_rate: 16000
+    correct_dc_offset: true
+
+speaker:  # https://esphome.io/components/speaker/i2s_audio/
+  - platform: i2s_audio
+    id: echo_speaker
+    i2s_dout_pin: ${I2S_DOUT_PIN}
+    channel: stereo
+    dac_type: external
+    bits_per_sample: 16bit
+    sample_rate: 16000
+    buffer_duration: 60ms
+
 binary_sensor:  # https://esphome.io/components/binary_sensor/
   - platform: gpio
     id: echo_button
@@ -255,3 +280,322 @@ select:  # https://esphome.io/components/select/
     initial_option: "Local"
     web_server:
       sorting_weight: 50
+
+button:  # https://esphome.io/components/button/
+  - platform: template
+    id: user_button
+    name: Button
+    disabled_by_default: true
+    web_server:
+      sorting_weight: 1
+    on_press:
+      - logger.log: "Button pressed"
+      - script.execute: start_assistant
+
+script:  # https://esphome.io/components/script/
+  - id: reset_led
+    then:
+      - logger.log: "Running script reset led"
+      - if:
+          condition:
+            and:
+              - switch.is_on: use_listen_light
+              - switch.is_off: mute
+          then:
+            - if:
+                condition:
+                  lambda: return id(wake_word_engine_location).current_option() == "On device";
+                then:
+                  - light.turn_on:
+                      id: led
+                      red: 25%
+                      green: 35%
+                      blue: 39%
+                      brightness: 25%
+                      effect: none
+                else:
+                  - light.turn_on:
+                      id: led
+                      red: 10%
+                      green: 100%
+                      blue: 10%
+                      brightness: 25%
+                      effect: none
+          else:
+            - light.turn_off: led
+      - logger.log: "Finished script reset led"
+  - id: start_wake_word
+    then:
+      - logger.log: "Running script start wake word"
+      - wait_until:
+          and:
+            - media_player.is_idle:
+            - speaker.is_stopped:
+      - if:
+          condition:
+            lambda: return id(wake_word_engine_location).current_option() == "On device";
+          then:
+            - voice_assistant.stop:
+            - micro_wake_word.stop:
+            - delay: 1s
+            - script.execute: reset_led
+            - script.wait: reset_led
+            - micro_wake_word.start:
+          else:
+            - if:
+                condition: voice_assistant.is_running
+                then:
+                  - voice_assistant.stop:
+                  - script.execute: reset_led
+            - voice_assistant.start_continuous:
+      - logger.log: "Finished script start wake word"
+  - id: mute_mic
+    then:
+      - logger.log: "Assistant stopped listening"
+      - micro_wake_word.stop:
+      - voice_assistant.stop:
+      - microphone.mute: echo_microphone
+      - switch.turn_on: mute
+      - script.execute: reset_led
+      - media_player.speaker.play_on_device_media_file:
+          media_file: mute_wave_file
+          announcement: true
+      - logger.log: "Finished script mute mic"
+  - id: unmute_mic
+    then:
+      - logger.log: "Assistant is listening"
+      - microphone.unmute: echo_microphone
+      - switch.turn_off: mute
+
+      - media_player.speaker.play_on_device_media_file:
+          media_file: unmute_wave_file
+          announcement: true
+      - delay: 300ms
+      - if:
+          condition:
+            lambda: return id(wake_word_engine_location).current_option() == "On device";
+          then:
+            - micro_wake_word.start:
+          else:
+            - voice_assistant.start_continuous:
+      - script.execute: reset_led
+      - logger.log: "Finished script unmute mic"
+  - id: start_assistant
+    then:
+      - logger.log: "Running script start assistant"
+      - voice_assistant.start:
+          wake_word: okay_nabu;
+      - logger.log: "Finished script start assistant"
+  - id: stop_wake_word
+    then:
+      - if:
+          condition:
+            lambda: return id(wake_word_engine_location).current_option() == "In Home Assistant";
+          then:
+            - lambda: id(vassist).set_use_wake_word(false);
+            - voice_assistant.stop:
+      - if:
+          condition:
+            lambda: return id(wake_word_engine_location).current_option() == "On device";
+          then:
+            - micro_wake_word.stop:
+
+media_player:  # https://esphome.io/components/media_player/
+  - platform: speaker
+    id: echo_media_player
+    name: Media Player
+    announcement_pipeline:
+      speaker: echo_speaker
+      format: WAV
+    buffer_size: 6000
+    volume_min: 0
+    volume_max: 1
+    files:
+      - id: timer_finished_wave_file
+        file: ${wave_file}
+      - id: wake_word_triggered_wave_file
+        file: ${wave_file}
+      - id: mute_wave_file
+        file: ${wave_file}
+      - id: unmute_wave_file
+        file: ${wave_file}
+    on_announcement:
+      - if:
+          condition:
+            - microphone.is_capturing:
+          then:
+            - script.execute: stop_wake_word
+            - script.execute: reset_led
+      - light.turn_on:
+          id: led
+          blue: 100%
+          red: 0%
+          green: 0%
+          brightness: 100%
+          effect: none
+    on_idle:
+      - script.execute: start_wake_word
+      - script.execute: reset_led
+
+voice_assistant:  # https://esphome.io/components/voice_assistant/
+  id: vassist
+  micro_wake_word:
+  microphone:
+    id: vassist_mic_source
+    microphone: echo_microphone
+    channels: 0
+    gain_factor: 4
+  media_player: echo_media_player
+  noise_suppression_level: 0
+  auto_gain: 31dBFS
+  volume_multiplier: 2.0
+  on_listening:
+    - light.turn_on:
+        id: led
+        blue: 50%
+        red: 0%
+        green: 100%
+        effect: "Slow Pulse"
+  on_stt_vad_end:
+    - light.turn_on:
+        id: led
+        blue: 100%
+        red: 0%
+        green: 0%
+        effect: "Fast Pulse"
+  on_tts_start:
+    - light.turn_on:
+        id: led
+        blue: 100%
+        red: 0%
+        green: 0%
+        brightness: 100%
+        effect: none
+    - if:
+        condition:
+          lambda: |-
+            return id(tts_output_target).current_option() == "TTS Speak"
+                && !id(external_speaker_entity).state.empty();
+        then:
+          - media_player.stop:
+              id: echo_media_player
+              announcement: true
+          - homeassistant.action:
+              action: tts.speak
+              data:
+                media_player_entity_id: !lambda 'return id(external_speaker_entity).state;'
+                message: !lambda 'return x;'
+                # optional: TTS engine entity_id, ie tts.piper
+                # entity_id: tts.piper
+  on_tts_end:
+    - light.turn_on:
+        id: led
+        blue: 0%
+        red: 0%
+        green: 100%
+        brightness: 100%
+        effect: none
+    - if:
+        condition:
+          lambda: return id(tts_output_target).current_option() != "Local";
+        then:
+          - media_player.stop:
+              id: echo_media_player
+              announcement: true
+          - if:
+              condition:
+                lambda: |-
+                  auto e = id(external_speaker_entity).state;
+                  return !e.empty() && e != "None" && e != "none";
+              then:
+                - if:
+                    condition:
+                      lambda: return id(tts_output_target).current_option() == "Music Assistant";
+                    then:
+                      - homeassistant.action:
+                          action: music_assistant.play_announcement
+                          data:
+                            entity_id: !lambda 'return id(external_speaker_entity).state;'
+                            url: !lambda 'return x;'
+                - if:
+                    condition:
+                      lambda: return id(tts_output_target).current_option() == "HA Media Player";
+                    then:
+                      - homeassistant.action:
+                          action: media_player.play_media
+                          data:
+                            entity_id: !lambda 'return id(external_speaker_entity).state;'
+                            media_content_id: !lambda 'return x;'
+                            media_content_type: music
+                            announce: "true"
+                - if:
+                    condition:
+                      lambda: return id(tts_output_target).current_option() == "TTS Speak";
+                    then:
+                      # Requier a TTS engine in HA (piper, google, etc.)
+                      - logger.log: "TTS Speak mode: prefer on_tts_start with text, not URL"
+    - script.execute: reset_led
+  on_end:
+    - wait_until:
+        not:
+          speaker.is_playing:
+    - script.execute: start_wake_word
+    - script.execute: reset_led
+  on_error:
+    - light.turn_on:
+        id: led
+        red: 100%
+        green: 0%
+        blue: 0%
+        brightness: 100%
+        effect: none
+    - delay: 2s
+    - script.execute: reset_led
+  on_client_connected:
+    - delay: 2s  # Give the api server time to settle
+    - script.execute: start_wake_word
+  on_client_disconnected:
+    - script.execute: stop_wake_word
+  on_timer_finished:
+    - script.execute: stop_wake_word
+    - wait_until:
+        not:
+          microphone.is_capturing:
+    - switch.turn_on: timer_ringing
+    - light.turn_on:
+        id: led
+        red: 0%
+        green: 100%
+        blue: 0%
+        brightness: 100%
+        effect: "Fast Pulse"
+    - wait_until:
+        - switch.is_off: timer_ringing
+    - light.turn_off: led
+    - switch.turn_off: timer_ringing
+
+micro_wake_word:  # https://esphome.io/components/micro_wake_word/
+  microphone: 
+    id: mww_mic_source
+    microphone: echo_microphone
+    gain_factor: 4
+  on_wake_word_detected:
+    - logger.log: "micro_wake_word: Wake word detected"
+    - if:
+        condition:
+          switch.is_on: use_wake_sound
+        then:
+          - media_player.speaker.play_on_device_media_file:
+              media_file: wake_word_triggered_wave_file
+              announcement: true
+          - delay: 300ms
+    - voice_assistant.start:
+        wake_word: !lambda return wake_word;
+  vad:
+  models:
+    - model: okay_nabu
+      id: okay_nabu
+    - model: hey_mycroft
+      id: hey_mycroft
+    - model: hey_jarvis
+      id: hey_jarvis

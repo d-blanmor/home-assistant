@@ -22,3 +22,11 @@ infrared:
   #  id: ir_proxy_rx
   #  remote_receiver_id: ir_rx
   #  receiver_frequency: 38kHz
+
+button:
+  - platform: template
+    name: "IR Transmit"
+    on_press:
+      - remote_transmitter.transmit_nec:
+          address: 0xFD01
+          command: 0x23DC
