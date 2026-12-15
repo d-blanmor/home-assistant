@@ -1,0 +1,12 @@
+remote_transmitter:  # https://esphome.io/components/remote_transmitter/
+  pin: ${IR_PIN}
+  carrier_duty_percent: 50%
+  non_blocking: true
+  on_transmit:
+    then:
+      - logger.log:
+          format: “Transmitting IR signal”
+  on_complete:
+    then:
+      - logger.log:
+          format: “IR signal transmitted”

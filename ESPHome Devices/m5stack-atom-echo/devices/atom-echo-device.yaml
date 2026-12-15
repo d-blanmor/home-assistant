@@ -1,0 +1,49 @@
+substitutions:
+  # Device
+  name: echo-device
+  friendly_name: "Voice Assistant Device"
+  comment: m5Stack Atom Echo Voice Assistant
+  room: ""
+  # api
+  api_key: !secret device__api_key
+  # ota
+  ota_password: !secret device__ota_password
+  # Wifi Setup
+  ssid: !secret wifi_ssid
+  wifi_pwd: !secret wifi_password
+  dns_domain: !secret wifi_dns_domain
+  wifi_fast_connect: true
+  post_connect_roaming: false
+  ipv6_enable: "false"
+  # MQTT Destination
+  mqtt_broker: !secret mqtt_host
+  mqtt_user: !secret device__mqtt_user
+  mqtt_password: !secret device__mqtt_password
+  mqtt_topic_prefix: !secret device__mqtt_topic_prefix
+  # Media player
+  wave_file: "../sounds/wave_file.wav"
+#########################GPIO######################
+  I2S_BCLK_PIN: GPIO19
+  I2S_DOUT_PIN: GPIO22
+  I2S_DIN_PIN: GPIO23
+  LED_PIN: GPIO27
+  I2S_LRCLK_PIN: GPIO33
+  Echo_Button_PIN: GPIO39
+  IR_PIN: GPIO12
+  #IR_PIN: GPIO26
+#########################GPIO######################
+
+packages:
+  base: !include ../packages/base.yaml
+  connectivity: !include ../packages/wifi_api_ota.yaml
+  hardware: !include ../packages/hardware.yaml
+  actions: !include ../packages/actions.yaml
+  irtransmitter: !include ../packages/ir_transmitter.yaml
+  voice: !include ../packages/voice.yaml
+  scripts: !include ../packages/scripts.yaml
+  sensors: !include ../packages/sensors.yaml
+  assistant: !include ../packages/assist_satellite.yaml
+  update: !include ../packages/update.yaml
+
+# Optional device-only overrides below
+# e.g. different MQTT topic prefix, disabled IR, etc.

@@ -1,0 +1,58 @@
+i2s_audio:  # https://esphome.io/components/i2s_audio/
+  - id: i2s_audio_bus
+    i2s_lrclk_pin: ${I2S_LRCLK_PIN}
+    i2s_bclk_pin: ${I2S_BCLK_PIN}
+
+microphone:  # https://esphome.io/components/microphone/i2s_audio/
+  - platform: i2s_audio
+    id: echo_microphone
+    adc_type: external
+    i2s_din_pin: ${I2S_DIN_PIN}
+    channel: stereo
+    pdm: true
+    sample_rate: 16000
+    correct_dc_offset: true
+
+speaker:  # https://esphome.io/components/speaker/i2s_audio/
+  - platform: i2s_audio
+    id: echo_speaker
+    i2s_dout_pin: ${I2S_DOUT_PIN}
+    channel: stereo
+    dac_type: external
+    bits_per_sample: 16bit
+    sample_rate: 16000
+    buffer_duration: 60ms
+
+light:  # https://esphome.io/components/light/
+  - platform: esp32_rmt_led_strip
+    id: led
+    pin: ${LED_PIN}
+    num_leds: 1
+    chipset: SK6812
+    name: None
+    icon: "mdi:lightbulb"
+    entity_category: config
+    default_transition_length: 0s
+    channel_colors: GRB
+    disabled_by_default: true
+    effects:
+      - pulse:
+          name: "Slow Pulse"
+          transition_length: 250ms
+          update_interval: 250ms
+          min_brightness: 50%
+          max_brightness: 100%
+      - pulse:
+          name: "Fast Pulse"
+          transition_length: 100ms
+          update_interval: 100ms
+          min_brightness: 50%
+          max_brightness: 100%
+      - pulse:
+          name: "Asymmetrical Pulse"
+          transition_length:
+            on_length: 1s
+            off_length: 500ms
+          update_interval: 1.5s
+          min_brightness: 50%
+          max_brightness: 100%

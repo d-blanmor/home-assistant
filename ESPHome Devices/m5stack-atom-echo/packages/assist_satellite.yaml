@@ -1,0 +1,257 @@
+binary_sensor:  # https://esphome.io/components/binary_sensor/
+  - platform: gpio
+    id: echo_button
+    pin:
+      number: ${Echo_Button_PIN}
+      inverted: true
+    disabled_by_default: true
+    entity_category: diagnostic
+    on_multi_click:
+      # Double Click
+      - timing:
+          - ON for at most 1s
+          - OFF for at most 0.5s
+          - ON for at most 1s
+          - OFF for at least 0.2s
+        then:
+          - logger.log: "Double clicked"
+          - script.execute:
+              id: mqtt_publish_event
+              topic: button/double_click
+              payload: "pressed"
+      # Single Click
+      - timing:
+          - ON for at most 800ms
+          - OFF for at least 50ms
+        then:
+          - logger.log: "Short click"
+          - if:
+              condition:
+                switch.is_on: timer_ringing
+              then:
+                - switch.turn_off: timer_ringing
+              else:
+                - script.execute: start_assistant
+      # Long Click → alternate mute
+      - timing:
+          - ON for at least 1s
+          - OFF for at least 50ms
+        then:
+          - logger.log: "Long click: toggle mute"
+          - if:
+              condition:
+                switch.is_on: mute
+              then:
+                - switch.turn_off: mute
+              else:
+                - switch.turn_on: mute
+      # Very long click → factory reset
+      - timing:
+          - ON for at least 10s
+        then:
+          - logger.log: "Very long click: factory reset"
+          - button.press: factory_reset_btn
+
+number:
+  - platform: template
+    name: "Mic Volume"
+    id: mic_gain_factor
+    icon: mdi:microphone-settings
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 1
+    max_value: 100
+    step: 1
+    initial_value: 4
+    mode: slider
+    web_server:
+      sorting_weight: 11
+    on_value:
+      - lambda: |-
+          id(vassist_mic_source).set_gain_factor(x);
+          id(mww_mic_source).set_gain_factor(x);
+
+text:
+  - platform: template
+    name: "TTS: Target External Entity"
+    id: external_speaker_entity
+    icon: mdi:speaker-wireless
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    min_length: 0
+    max_length: 120
+    web_server:
+      sorting_weight: 51
+
+switch:  # https://esphome.io/components/switch/
+  - platform: template
+    id: mute
+    name: "Mute"
+    icon: "mdi:microphone-off"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+    web_server:
+      sorting_weight: 10
+    on_turn_on: 
+      - script.execute: mute_mic
+    on_turn_off:
+      - script.execute: unmute_mic
+  - platform: template
+    id: use_listen_light
+    name: "Use Listen Light"
+    icon: "mdi:led-variant-on"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+    web_server:
+      sorting_weight: 40
+    on_turn_on:
+      - script.execute: reset_led
+    on_turn_off:
+      - script.execute: reset_led
+  - platform: template
+    id: use_wake_sound
+    name: "Use wake sound"
+    icon: "mdi:bullhorn"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    web_server:
+      sorting_weight: 40
+  - platform: template
+    id: timer_ringing
+    optimistic: true
+    internal: False
+    name: "Timer Ringing"
+    icon: "mdi:timer-alert"
+    restore_mode: ALWAYS_OFF
+    web_server:
+      sorting_weight: 10
+    on_turn_off:
+      # Turn off the repeat mode and disable the pause between playlist items
+      - lambda: |-
+              id(echo_media_player)
+                ->make_call()
+                .set_command(media_player::MediaPlayerCommand::MEDIA_PLAYER_COMMAND_REPEAT_OFF)
+                .set_announcement(true)
+                .perform();
+              id(echo_media_player)->set_playlist_delay_ms(speaker::AudioPipelineType::ANNOUNCEMENT, 0);
+      # Stop playing the alarm
+      - media_player.stop:
+          announcement: true
+    on_turn_on:
+      # Turn on the repeat mode and pause for 1000 ms between playlist items/repeats
+      - lambda: |-
+            id(echo_media_player)
+              ->make_call()
+              .set_command(media_player::MediaPlayerCommand::MEDIA_PLAYER_COMMAND_REPEAT_ONE)
+              .set_announcement(true)
+              .perform();
+            id(echo_media_player)->set_playlist_delay_ms(speaker::AudioPipelineType::ANNOUNCEMENT, 1000);
+      - media_player.speaker.play_on_device_media_file:
+          media_file: timer_finished_wave_file
+          announcement: true
+      - delay: 15min
+      - switch.turn_off: timer_ringing
+
+select:  # https://esphome.io/components/select/
+  - platform: template
+    id: wake_word_engine_location
+    entity_category: config
+    name: "Wake word: Engine Location"
+    optimistic: true
+    restore_value: true
+    options:
+      - In Home Assistant
+      - On device
+    initial_option: On device
+    web_server:
+      sorting_weight: 40
+    on_value:
+      - if:
+          condition:
+            lambda: return x == "In Home Assistant";
+          then:
+            - micro_wake_word.stop:
+            - delay: 500ms
+            - lambda: id(vassist).set_use_wake_word(true);
+            - voice_assistant.start_continuous:
+      - if:
+          condition:
+            lambda: return x == "On device";
+          then:
+            - lambda: id(vassist).set_use_wake_word(false);
+            - voice_assistant.stop:
+            - delay: 500ms
+            - micro_wake_word.start:
+  - platform: template
+    name: "Wake word: Sensitivity"
+    optimistic: true
+    initial_option: Moderately sensitive
+    restore_value: true
+    entity_category: config
+    options:
+      - Slightly sensitive
+      - Moderately sensitive
+      - Very sensitive
+    web_server:
+      sorting_weight: 40
+    on_value:
+      lambda: |-
+        if (x == "Slightly sensitive") {
+          id(okay_nabu).set_probability_cutoff(237);
+          id(hey_jarvis).set_probability_cutoff(247);
+          id(hey_mycroft).set_probability_cutoff(253);
+        } else if (x == "Moderately sensitive") {
+          id(okay_nabu).set_probability_cutoff(196);
+          id(hey_jarvis).set_probability_cutoff(235);
+          id(hey_mycroft).set_probability_cutoff(242);
+        } else if (x == "Very sensitive") {
+          id(okay_nabu).set_probability_cutoff(163);
+          id(hey_jarvis).set_probability_cutoff(212);
+          id(hey_mycroft).set_probability_cutoff(237); 
+        }
+  - platform: template
+    name: "Mic Noise Suppression"
+    id: noise_suppression
+    icon: mdi:waveform
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      - "Off"
+      - "Low"
+      - "Medium"
+      - "High"
+      - "Max"
+    initial_option: "Off"
+    web_server:
+      sorting_weight: 10
+    on_value:
+      - lambda: |-
+          uint8_t level = 0;
+          if (x == "Low") level = 1;
+          else if (x == "Medium") level = 2;
+          else if (x == "High") level = 3;
+          else if (x == "Max") level = 4;
+          id(vassist).set_noise_suppression_level(level);
+  - platform: template
+    name: "TTS: Output Source"
+    id: tts_output_target
+    icon: mdi:surround-sound
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      - "Local"
+      - "HA Media Player"
+      - "Music Assistant"
+      - "TTS Speak"
+    initial_option: "Local"
+    web_server:
+      sorting_weight: 50

@@ -1,0 +1,30 @@
+esphome:  # https://esphome.io/components/esphome/
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+  comment: ${comment}
+  area: "${room}"
+  min_version: "2025.8.2"
+  project:
+    name: d-blanmor.M5Stack_Atom_Echo
+    version: "1.0.0"
+
+esp32:
+  board: m5stack-atom
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+
+logger:  # https://esphome.io/components/logger/
+  level: DEBUG
+  logs:
+    sensor: INFO
+
+debug:
+  update_interval: 5s
+
+psram:
+
+web_server:
+  port: 80
+  version: 3
