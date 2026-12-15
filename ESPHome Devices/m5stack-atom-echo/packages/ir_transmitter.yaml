@@ -1,12 +1,24 @@
-remote_transmitter:  # https://esphome.io/components/remote_transmitter/
-  pin: ${IR_PIN}
-  carrier_duty_percent: 50%
-  non_blocking: true
-  on_transmit:
-    then:
-      - logger.log:
-          format: “Transmitting IR signal”
-  on_complete:
-    then:
-      - logger.log:
-          format: “IR signal transmitted”
+remote_transmitter:
+  - id: ir_tx
+    pin: ${IR_PIN}
+    carrier_duty_percent: 50%
+    non_blocking: true
+
+# Only if a receiver module is connected.
+#remote_receiver:
+#  - id: ir_rx
+#    pin: GPIOXX
+#    dump: raw
+
+infrared:
+  - platform: ir_rf_proxy
+    name: "Atom Echo IR"
+    id: ir_proxy_tx
+    remote_transmitter_id: ir_tx
+
+  # Only if a receiver module is connected.
+  #- platform: ir_rf_proxy
+  #  name: "Atom Echo IR RX"
+  #  id: ir_proxy_rx
+  #  remote_receiver_id: ir_rx
+  #  receiver_frequency: 38kHz
