@@ -21,7 +21,10 @@ substitutions:
   mqtt_password: !secret device__mqtt_password
   mqtt_topic_prefix: !secret device__mqtt_topic_prefix
   # Media player
-  wave_file: "https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/sounds/wave_file.wav"
+  wave_file: "https://github.com/d-blanmor/home-assistant/raw/main/ESPHome%20Devices/m5stack-atom-echo/sounds/wave_file.wav"
+  # Updates
+  firmware_manifest_url: ""
+
 #########################GPIO######################
   I2S_BCLK_PIN: GPIO19
   I2S_DOUT_PIN: GPIO22
@@ -34,16 +37,18 @@ substitutions:
 #########################GPIO######################
 
 packages:
-  base: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/base.yaml
-  connectivity: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/wifi_api_ota.yaml
-  hardware: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/hardware.yaml
-  actions: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/actions.yaml
-  irtransmitter: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/ir_transmitter.yaml
-  voice: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/voice.yaml
-  scripts: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/scripts.yaml
-  sensors: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/sensors.yaml
-  assistant: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/assist_satellite.yaml
-  update: !include https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/packages/update.yaml
-
-# Optional device-only overrides below
-# e.g. different MQTT topic prefix, disabled IR, etc.
+  remote_pkg:
+    url: https://github.com/d-blanmor/home-assistant
+    ref: main
+    refresh: 1d
+    files:
+      - ESPHome Devices/m5stack-atom-echo/packages/base.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/wifi_api_ota.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/hardware.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/actions.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/ir_transmitter.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/voice.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/scripts.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/sensors.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/assist_satellite.yaml
+      - ESPHome Devices/m5stack-atom-echo/packages/update.yaml

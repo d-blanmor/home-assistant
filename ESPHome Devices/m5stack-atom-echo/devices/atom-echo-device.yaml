@@ -22,6 +22,9 @@ substitutions:
   mqtt_topic_prefix: !secret device__mqtt_topic_prefix
   # Media player
   wave_file: "../sounds/wave_file.wav"
+  # Updates
+  firmware_manifest_url: ""
+
 #########################GPIO######################
   I2S_BCLK_PIN: GPIO19
   I2S_DOUT_PIN: GPIO22
@@ -44,6 +47,3 @@ packages:
   sensors: !include ../packages/sensors.yaml
   assistant: !include ../packages/assist_satellite.yaml
   update: !include ../packages/update.yaml
-
-# Optional device-only overrides below
-# e.g. different MQTT topic prefix, disabled IR, etc.
