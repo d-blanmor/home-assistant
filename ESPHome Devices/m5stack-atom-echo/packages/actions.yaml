@@ -30,13 +30,13 @@ button:  # https://esphome.io/components/button/
     name: "Shutdown"
     web_server:
       sorting_weight: 5
-  #- platform: template
-  #  id: check_for_updates
-  #  name: "Check for Updates"
-  #  icon: mdi:update
-  #  entity_category: "config"
-  #  web_server:
-  #    sorting_weight: 5
+  - platform: template
+    id: check_for_updates
+    name: "Check for Updates"
+    icon: mdi:update
+    entity_category: "config"
+    web_server:
+      sorting_weight: 5
   #  on_press:
   #    then:
   #      - component.update: update_http_request
