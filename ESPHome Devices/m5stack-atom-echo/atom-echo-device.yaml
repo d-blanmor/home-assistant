@@ -22,10 +22,6 @@ substitutions:
   mqtt_topic_prefix: !secret device__mqtt_topic_prefix
   # Media player
   wave_file: "https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/sounds/wave_file.wav"
-  #timer_finished_wave_file: "https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/sounds/timer_finished.flac"
-  #wake_word_triggered_wave_file: "https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/sounds/wake_word_triggered.wav"
-  #mute_wave_file: "https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/sounds/mute_switch_on.flac"
-  #unmute_wave_file: "https://github.com/d-blanmor/home-assistant/tree/main/ESPHome%20Devices/m5stack-atom-echo/sounds/mute_switch_off.flac"
 #########################GPIO######################
   I2S_BCLK_PIN: GPIO19
   I2S_DOUT_PIN: GPIO22
