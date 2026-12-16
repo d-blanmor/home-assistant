@@ -24,11 +24,3 @@ api:  # https://esphome.io/components/api/
         - logger.log: 
             format: "Client %s disconnected from API with IP %s"
             args: ["client_info.c_str()", "client_address.c_str()"]
-  services:
-    - service: send
-      variables:
-        command: int[] # ← use int[] for a list of integers
-      then:
-        - remote_transmitter.transmit_raw:
-            code: !lambda |-
-              return command;

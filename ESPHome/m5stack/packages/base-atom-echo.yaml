@@ -10,7 +10,8 @@ light:  # https://esphome.io/components/light/
     icon: "mdi:lightbulb"
     entity_category: config
     default_transition_length: 0s
-    channel_colors: GRB
+    rgb_order: GRB
+    #channel_colors: GRB
     disabled_by_default: true
     effects:
       - pulse:
