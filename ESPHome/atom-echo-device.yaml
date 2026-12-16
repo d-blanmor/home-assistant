@@ -1,0 +1,73 @@
+substitutions:
+  # Device
+  name: "echo-device"
+  friendly_name: "Voice Assistant Device"
+  comment: "m5Stack Atom Echo Voice Assistant"
+  room: ""
+  # api
+  api_key: !secret device__api_key
+  api_port: 6053
+  # ota
+  ota_password: !secret device__ota_password
+  # Wifi Setup
+  ssid: !secret wifi_ssid
+  wifi_pwd: !secret wifi_password
+  dns_domain: !secret wifi_dns_domain
+  wifi_fast_connect: true
+  post_connect_roaming: false
+  ipv6_enable: "false"
+  ### MQTT Destination ###
+  mqtt_broker: !secret mqtt_host
+  mqtt_user: !secret device__mqtt_user
+  mqtt_password: !secret device__mqtt_password
+  mqtt_topic_prefix: !secret device__mqtt_topic_prefix
+  ### BLE Tracker ###
+  ble_interval: 320ms # default 320ms - how long to spend on each advert channel
+  ble_window: 300ms # default 30ms - how long to actually "listen" in each interval. Reduce this if device is unstable.
+  # If the device cannot keep up or becomes unstable, reduce the "window" setting. This may be
+  # required if your device is controlling other sensors or doing PWM for lights etc.
+  proxy_active_scan: "True"  # Allow device to request scan info for device names etc. Send scan-request packets to 
+  proxy_connection_slots: 3
+  # gather more info, like device name for some devices.
+  proxy_enable_outbound: true  # Allow HA to make outbound connections via this device
+  ### Assist Satellite ###
+  wave_file: "https://github.com/d-blanmor/home-assistant/raw/main/ESPHome/m5stack/sounds/wave_file.wav"
+  ### Updates ###
+  firmware_manifest_url: ""
+
+#########################GPIO######################
+  I2S_BCLK_PIN: GPIO19
+  I2S_DOUT_PIN: GPIO22
+  I2S_DIN_PIN: GPIO23
+  LED_PIN: GPIO27
+  I2S_LRCLK_PIN: GPIO33
+  Echo_Button_PIN: GPIO39
+  IR_PIN: GPIO12
+  #IR_PIN: GPIO26
+#########################GPIO######################
+
+packages:
+  remote_pkg:
+    url: https://github.com/d-blanmor/home-assistant
+    ref: main
+    refresh: 1d
+    files:
+      # base is madatory, don't comment it out.
+      - ESPHome/m5stack/packages/base.yaml
+      - ESPHome/m5stack/packages/base-atom-echo.yaml
+      # update adds the ability to check for updates and perform OTA updates.
+      #- ESPHome/m5stack/packages/update.yaml
+      # mqtt adds the connectivity of the device to MQTT broker, and the ability to publish events to MQTT topics.
+      - ESPHome/m5stack/packages/mqtt.yaml
+      # API service for the device.
+      - ESPHome/m5stack/packages/api_base.yaml
+      # Bluetooth Proxy functionality.
+      #- ESPHome/m5stack/packages/bluetooth_proxy.yaml
+      # BLE Tracker functionality.
+      # If to be enabled, uncomment api_ble_tracker and comment api_base above since both are incompatible.
+      #- ESPHome/m5stack/packages/api_ble_tracker.yaml 
+      #- ESPHome/m5stack/packages/ble_tracker.yaml
+      # irtransmitter adds the ability to use the device as an IR transmitter.
+      - ESPHome/m5stack/packages/ir_transmitter.yaml
+      # assistant adds the ability to use the device as a satellite for voice assistant.
+      - ESPHome/m5stack/packages/assist_satellite.yaml

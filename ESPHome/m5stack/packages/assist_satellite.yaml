@@ -29,6 +29,7 @@ binary_sensor:  # https://esphome.io/components/binary_sensor/
     pin:
       number: ${Echo_Button_PIN}
       inverted: true
+    name: "Front Button"
     disabled_by_default: true
     entity_category: diagnostic
     on_multi_click:
@@ -56,7 +57,7 @@ binary_sensor:  # https://esphome.io/components/binary_sensor/
               then:
                 - switch.turn_off: timer_ringing
               else:
-                - script.execute: start_assistant
+                - script.execute: assistant_start
       # Long Click → alternate mute
       - timing:
           - ON for at least 1s
@@ -123,9 +124,9 @@ switch:  # https://esphome.io/components/switch/
     web_server:
       sorting_weight: 10
     on_turn_on: 
-      - script.execute: mute_mic
+      - script.execute: satellite_mic_mute
     on_turn_off:
-      - script.execute: unmute_mic
+      - script.execute: satellite_mic_unmute
   - platform: template
     id: use_listen_light
     name: "Use Listen Light"
@@ -136,9 +137,9 @@ switch:  # https://esphome.io/components/switch/
     web_server:
       sorting_weight: 40
     on_turn_on:
-      - script.execute: reset_led
+      - script.execute: satellite_reset_led
     on_turn_off:
-      - script.execute: reset_led
+      - script.execute: satellite_reset_led
   - platform: template
     id: use_wake_sound
     name: "Use wake sound"
@@ -290,10 +291,10 @@ button:  # https://esphome.io/components/button/
       sorting_weight: 1
     on_press:
       - logger.log: "Button pressed"
-      - script.execute: start_assistant
+      - script.execute: assistant_start
 
 script:  # https://esphome.io/components/script/
-  - id: reset_led
+  - id: satellite_reset_led
     then:
       - logger.log: "Running script reset led"
       - if:
@@ -324,44 +325,19 @@ script:  # https://esphome.io/components/script/
           else:
             - light.turn_off: led
       - logger.log: "Finished script reset led"
-  - id: start_wake_word
-    then:
-      - logger.log: "Running script start wake word"
-      - wait_until:
-          and:
-            - media_player.is_idle:
-            - speaker.is_stopped:
-      - if:
-          condition:
-            lambda: return id(wake_word_engine_location).current_option() == "On device";
-          then:
-            - voice_assistant.stop:
-            - micro_wake_word.stop:
-            - delay: 1s
-            - script.execute: reset_led
-            - script.wait: reset_led
-            - micro_wake_word.start:
-          else:
-            - if:
-                condition: voice_assistant.is_running
-                then:
-                  - voice_assistant.stop:
-                  - script.execute: reset_led
-            - voice_assistant.start_continuous:
-      - logger.log: "Finished script start wake word"
-  - id: mute_mic
+  - id: satellite_mic_mute
     then:
       - logger.log: "Assistant stopped listening"
       - micro_wake_word.stop:
       - voice_assistant.stop:
       - microphone.mute: echo_microphone
       - switch.turn_on: mute
-      - script.execute: reset_led
+      - script.execute: satellite_reset_led
       - media_player.speaker.play_on_device_media_file:
           media_file: mute_wave_file
           announcement: true
       - logger.log: "Finished script mute mic"
-  - id: unmute_mic
+  - id: satellite_mic_unmute
     then:
       - logger.log: "Assistant is listening"
       - microphone.unmute: echo_microphone
@@ -378,15 +354,40 @@ script:  # https://esphome.io/components/script/
             - micro_wake_word.start:
           else:
             - voice_assistant.start_continuous:
-      - script.execute: reset_led
+      - script.execute: satellite_reset_led
       - logger.log: "Finished script unmute mic"
-  - id: start_assistant
+  - id: assistant_start
     then:
       - logger.log: "Running script start assistant"
       - voice_assistant.start:
           wake_word: okay_nabu;
       - logger.log: "Finished script start assistant"
-  - id: stop_wake_word
+  - id: wakeword_start
+    then:
+      - logger.log: "Running script start wake word"
+      - wait_until:
+          and:
+            - media_player.is_idle:
+            - speaker.is_stopped:
+      - if:
+          condition:
+            lambda: return id(wake_word_engine_location).current_option() == "On device";
+          then:
+            - voice_assistant.stop:
+            - micro_wake_word.stop:
+            - delay: 1s
+            - script.execute: satellite_reset_led
+            - script.wait: satellite_reset_led
+            - micro_wake_word.start:
+          else:
+            - if:
+                condition: voice_assistant.is_running
+                then:
+                  - voice_assistant.stop:
+                  - script.execute: satellite_reset_led
+            - voice_assistant.start_continuous:
+      - logger.log: "Finished script start wake word"
+  - id: wakeword_stop
     then:
       - if:
           condition:
@@ -424,8 +425,8 @@ media_player:  # https://esphome.io/components/media_player/
           condition:
             - microphone.is_capturing:
           then:
-            - script.execute: stop_wake_word
-            - script.execute: reset_led
+            - script.execute: wakeword_stop
+            - script.execute: satellite_reset_led
       - light.turn_on:
           id: led
           blue: 100%
@@ -434,8 +435,8 @@ media_player:  # https://esphome.io/components/media_player/
           brightness: 100%
           effect: none
     on_idle:
-      - script.execute: start_wake_word
-      - script.execute: reset_led
+      - script.execute: wakeword_start
+      - script.execute: satellite_reset_led
 
 voice_assistant:  # https://esphome.io/components/voice_assistant/
   id: vassist
@@ -534,13 +535,13 @@ voice_assistant:  # https://esphome.io/components/voice_assistant/
                     then:
                       # Requier a TTS engine in HA (piper, google, etc.)
                       - logger.log: "TTS Speak mode: prefer on_tts_start with text, not URL"
-    - script.execute: reset_led
+    - script.execute: satellite_reset_led
   on_end:
     - wait_until:
         not:
           speaker.is_playing:
-    - script.execute: start_wake_word
-    - script.execute: reset_led
+    - script.execute: wakeword_start
+    - script.execute: satellite_reset_led
   on_error:
     - light.turn_on:
         id: led
@@ -550,14 +551,14 @@ voice_assistant:  # https://esphome.io/components/voice_assistant/
         brightness: 100%
         effect: none
     - delay: 2s
-    - script.execute: reset_led
+    - script.execute: satellite_reset_led
   on_client_connected:
     - delay: 2s  # Give the api server time to settle
-    - script.execute: start_wake_word
+    - script.execute: wakeword_start
   on_client_disconnected:
-    - script.execute: stop_wake_word
+    - script.execute: wakeword_stop
   on_timer_finished:
-    - script.execute: stop_wake_word
+    - script.execute: wakeword_stop
     - wait_until:
         not:
           microphone.is_capturing:

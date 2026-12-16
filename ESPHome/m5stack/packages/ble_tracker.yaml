@@ -1,0 +1,7 @@
+esp32_ble_tracker:  # https://esphome.io/components/esp32_ble_tracker/
+  scan_parameters:
+    # Don't auto start BLE scanning, we control it in the `api` section above.
+    continuous: False
+    active: ${proxy_active_scan}
+    interval: ${ble_interval}
+    window: ${ble_window}

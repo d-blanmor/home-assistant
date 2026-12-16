@@ -1,0 +1,35 @@
+psram:
+
+light:  # https://esphome.io/components/light/
+  - platform: esp32_rmt_led_strip
+    id: led
+    pin: ${LED_PIN}
+    num_leds: 1
+    chipset: SK6812
+    name: "Status LED"
+    icon: "mdi:lightbulb"
+    entity_category: config
+    default_transition_length: 0s
+    channel_colors: GRB
+    disabled_by_default: true
+    effects:
+      - pulse:
+          name: "Slow Pulse"
+          transition_length: 250ms
+          update_interval: 250ms
+          min_brightness: 50%
+          max_brightness: 100%
+      - pulse:
+          name: "Fast Pulse"
+          transition_length: 100ms
+          update_interval: 100ms
+          min_brightness: 50%
+          max_brightness: 100%
+      - pulse:
+          name: "Asymmetrical Pulse"
+          transition_length:
+            on_length: 1s
+            off_length: 500ms
+          update_interval: 1.5s
+          min_brightness: 50%
+          max_brightness: 100%

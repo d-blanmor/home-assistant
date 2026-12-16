@@ -1,0 +1,34 @@
+api:  # https://esphome.io/components/api/
+  port: ${api_port}
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_key
+  on_client_connected:
+    then:
+      # This ensures BLE scanning only happens after the wifi is up and 
+      # the device is connected to HomeAssistant. This is particularly
+      # important for ESP32-C3 devices, but is good for all.
+      - esp32_ble_tracker.start_scan:
+          continuous: true
+      - logger.log: 
+          format: "Client %s connected to API with IP %s"
+          args: ["client_info.c_str()", "client_address.c_str()"]
+  on_client_disconnected:
+    if:
+      # Disable BLE tracking when there are no active api connections
+      condition:
+        not:
+          api.connected:
+      then:
+        - esp32_ble_tracker.stop_scan:
+        - logger.log: 
+            format: "Client %s disconnected from API with IP %s"
+            args: ["client_info.c_str()", "client_address.c_str()"]
+  services:
+    - service: send
+      variables:
+        command: int[] # ← use int[] for a list of integers
+      then:
+        - remote_transmitter.transmit_raw:
+            code: !lambda |-
+              return command;

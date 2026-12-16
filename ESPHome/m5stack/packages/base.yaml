@@ -1,29 +1,36 @@
-esphome:  # https://esphome.io/components/esphome/
-  name: ${name}
-  name_add_mac_suffix: false
-  friendly_name: ${friendly_name}
-  comment: ${comment}
-  area: "${room}"
-  min_version: "2025.8.2"
-  project:
-    name: d-blanmor.M5Stack_Atom_Echo
-    version: "1.0.0"
-
-esp32:
+esp32:  # https://esphome.io/components/esp32/
+  #board: wemos_d1_mini32
   board: m5stack-atom
-  cpu_frequency: 240MHz
   framework:
-    type: esp-idf
+    type: esp-idf  # This is important: the default "arduino" framework does not perform well.
+    sdkconfig_options:
+      # @grigi found in testing that these options resulted in better responsiveness.
+      # BLE 4.2 is supported by ALL ESP32 boards that have bluetooth, the original and derivatives.
+      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y
+      # Extend the watchdog timeout, so the device reboots if the device appears locked up for over 10 seconds.
+      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "10"
 
-logger:  # https://esphome.io/components/logger/
-  level: DEBUG
-  logs:
-    sensor: INFO
+captive_portal:
 
 debug:
   update_interval: 5s
 
-psram:
+logger:  # https://esphome.io/components/logger/
+  level: INFO
+  baud_rate: 0  # 0 Enables logging, but disables serial-port logging to free CPU and memory, if you need serial debugging, override this to 115200 or similar.
+  logs:
+    sensor: INFO
+
+esphome:  # https://esphome.io/components/esphome/
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: false
+  comment: ${comment}
+  area: "${room}"
+  min_version: "2025.8.2"
+  project:
+    name: d-blanmor.ESPHome.M5Stack
+    version: "1.1.0"
 
 web_server:
   port: 80
@@ -43,18 +50,6 @@ wifi:  # https://esphome.io/components/wifi/
   on_disconnect:
     then:
       - logger.log: WiFi is disconnected!
-
-api:  # https://esphome.io/components/api/
-  port: 6053
-  reboot_timeout: 0s
-  encryption:
-    key: !secret api_key
-  on_client_connected:
-    then:
-      - logger.log: API Connected!
-  on_client_disconnected:
-    then:
-      - logger.log: API Disconnected!
 
 ota:  # https://esphome.io/components/ota/
   - platform: esphome
@@ -85,6 +80,9 @@ ota:  # https://esphome.io/components/ota/
               - logger.log: "OTA start"
   - platform: http_request
 
+# Required by the ota http_request platform and the update component.
+# verify_ssl: false skips TLS cert validation to reduce heap/RAM pressure during
+# the download; the manifest's MD5 still verifies firmware integrity before flashing.
 http_request:
   id: http_request_component
   verify_ssl: false
@@ -94,40 +92,6 @@ http_request:
 # the download; the manifest's MD5 still verifies firmware integrity before flashing.
 network:
   enable_ipv6: ${ipv6_enable}
-
-light:  # https://esphome.io/components/light/
-  - platform: esp32_rmt_led_strip
-    id: led
-    pin: ${LED_PIN}
-    num_leds: 1
-    chipset: SK6812
-    name: None
-    icon: "mdi:lightbulb"
-    entity_category: config
-    default_transition_length: 0s
-    channel_colors: GRB
-    disabled_by_default: true
-    effects:
-      - pulse:
-          name: "Slow Pulse"
-          transition_length: 250ms
-          update_interval: 250ms
-          min_brightness: 50%
-          max_brightness: 100%
-      - pulse:
-          name: "Fast Pulse"
-          transition_length: 100ms
-          update_interval: 100ms
-          min_brightness: 50%
-          max_brightness: 100%
-      - pulse:
-          name: "Asymmetrical Pulse"
-          transition_length:
-            on_length: 1s
-            off_length: 500ms
-          update_interval: 1.5s
-          min_brightness: 50%
-          max_brightness: 100%
 
 button:  # https://esphome.io/components/button/
   - platform: restart
@@ -158,6 +122,8 @@ sensor:
     type: seconds
     name: Uptime
     update_interval: 60s
+    entity_category: diagnostic
+    internal: true
   - platform: wifi_signal
     id: wifi_signal_db
     name: "WiFi Signal dB"

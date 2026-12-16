@@ -1,0 +1,67 @@
+light:  # https://esphome.io/components/light/
+  - platform: esp32_rmt_led_strip
+    id: led
+    pin: ${LED_PIN}
+    num_leds: 1
+    chipset: SK6812
+    name: "Status LED"
+    icon: "mdi:lightbulb"
+    entity_category: config
+    default_transition_length: 0s
+    rgb_order: GRB
+    #channel_colors: GRB
+    disabled_by_default: false
+    effects:
+      - pulse:
+          name: "Slow Pulse"
+          transition_length: 250ms
+          update_interval: 250ms
+          min_brightness: 50%
+          max_brightness: 100%
+      - pulse:
+          name: "Fast Pulse"
+          transition_length: 100ms
+          update_interval: 100ms
+          min_brightness: 50%
+          max_brightness: 100%
+      - pulse:
+          name: "Asymmetrical Pulse"
+          transition_length:
+            on_length: 1s
+            off_length: 500ms
+          update_interval: 1.5s
+          min_brightness: 50%
+          max_brightness: 100%
+
+binary_sensor:  # https://esphome.io/components/binary_sensor/
+  - platform: gpio
+    id: front_button
+    pin:
+      number: ${BTN_PIN}
+      inverted: true
+    name: "Front Button"
+    disabled_by_default: true
+    entity_category: diagnostic
+    on_multi_click:
+      - timing:  # "Double Clicked"
+          - ON for at most 1s
+          - OFF for at most 1s
+          - ON for at most 1s
+          - OFF for at least 0.2s
+        then:
+          - logger.log: "Double clicked"
+      - timing:  # "Single Short Clicked"
+          - ON for at least 50ms
+          - OFF for at least 50ms
+        then:
+          - logger.log: "Single short clicked"
+      - timing:  # "Single Long Clicked"
+          - ON for at least 1s
+          - OFF for at least 50ms
+        then:
+          - logger.log: "Single long clicked"
+      - timing:  # "Single Very Long Clicked"
+          - ON for at least 10s
+        then:
+          - logger.log: "Single very long clicked"
+          - button.press: factory_reset_btn
