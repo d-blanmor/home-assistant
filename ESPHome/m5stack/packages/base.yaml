@@ -142,25 +142,6 @@ sensor:
   - platform: internal_temperature
     name: "Internal Temperature"
     disabled_by_default: true
-  - platform: debug
-    free:
-      name: "Heap Free"
-      disabled_by_default: true
-    block:
-      name: "Heap Max Block"
-      disabled_by_default: true
-    loop_time:
-      name: "Loop Time"
-      disabled_by_default: true
-    psram:
-      name: "Free PSRAM"
-      disabled_by_default: true
-    cpu_frequency:
-      name: "CPU Frequency"
-      disabled_by_default: true
-      unit_of_measurement: "MHz"
-      filters:
-        - multiply: 0.000001
 
 text_sensor:
   - platform: version
@@ -185,3 +166,5 @@ text_sensor:
     reset_reason:
       name: "Reset Reason"
       disabled_by_default: true
+
+safe_mode:  # https://esphome.io/components/safe_mode/
