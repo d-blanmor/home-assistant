@@ -29,7 +29,7 @@ esphome:  # https://esphome.io/components/esphome/
   area: "${room}"
   min_version: "2025.8.2"
   project:
-    name: d-blanmor.ESPHome.M5Stack
+    name: d-blanmor.esphome-m5stack
     version: "1.1.0"
 
 web_server:
