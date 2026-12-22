@@ -4,7 +4,8 @@ esphome:  # https://esphome.io/components/esphome/
   name_add_mac_suffix: false
   comment: ${comment}
   area: ${room}
-  min_version: ${min_version}
+  #min_version: ${min_version}
+  min_version: "2026.11.0"
   project:
     name: ${project_name}
     version: ${project_version}
