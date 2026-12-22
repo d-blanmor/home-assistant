@@ -20,6 +20,12 @@ preferences:
 #dashboard_import:
   #package_import_url: github://athom-tech/esp32-configs/athom-rf-ir-remote.yaml
 
+button:
+  - platform: factory_reset
+    name: "Factory Reset"
+    id: Reset
+    entity_category: config
+
 binary_sensor:
   - platform: gpio
     pin:
