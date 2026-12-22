@@ -1,21 +1,40 @@
 substitutions:
-  # Device
+  ### Device ###
   name: "lite-device"
   friendly_name: "Atom Lite - Device"
   comment: "m5Stack Atom Lite"
   room: ""
-  # api
+  min_version: "2025.8.2"
+  ### Project ###
+  project_name: "d-blanmor.esphome-m5stack"
+  # Projection version denotes the release version of the yaml file, allowing checking of deployed vs latest version
+  project_version: "v1.2.0"
+  ### http request ###
+  verify_ssl: false
+  ### api ###
   api_key: !secret device__api_key
   api_port: 6053
-  # ota
+  ### ota ###
   ota_password: !secret device__ota_password
-  # Wifi Setup
+  ### Wifi ###
   ssid: !secret wifi_ssid
   wifi_pwd: !secret wifi_password
   dns_domain: !secret wifi_dns_domain
   wifi_fast_connect: true
   post_connect_roaming: false
   ipv6_enable: "false"
+  ### Logging ###
+  # Define logging level: NONE, ERROR, WARN, INFO, DEBUG (Default), VERBOSE, VERY_VERBOSE
+  log_level: "INFO"
+  ### Timezone and SNTP ###
+  # Set timezone of the smart plug. Useful if the plug is in a location different to the HA server. Can be entered in unix Country/Area format (i.e. "Australia/Sydney")
+  timezone: ""
+  # Set the duration between the sntp service polling ntp.org servers for an update
+  sntp_update_interval: 6h
+  # Network time servers for your region, enter from lowest to highest priority. To use local servers update as per zones or countries at: https://www.ntppool.org/zone/@
+  sntp_server_1: "0.pool.ntp.org"
+  sntp_server_2: "1.pool.ntp.org"
+  sntp_server_3: "2.pool.ntp.org"
   ### MQTT Destination ###
   mqtt_broker: !secret mqtt_host
   mqtt_user: !secret device__mqtt_user

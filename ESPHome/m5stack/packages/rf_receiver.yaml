@@ -1,0 +1,19 @@
+radio_frequency:
+  - id: rf_proxy_receiver
+    platform: ir_rf_proxy
+    name: "433MHz RF Receiver"
+    frequency: 433.92MHz
+    remote_receiver_id: rf_receiver
+
+remote_receiver:
+  - id: rf_receiver
+    pin:
+      number: ${RF_RX_PIN}
+      inverted: true
+    dump: rc_switch
+    # RF433 fixed-code decoding: filter glitches, split frames on 4ms idle,
+    # and widen tolerance for cheap remotes. rc_switch decoding rejects the
+    # receiver's ambient noise, so learning no longer false-triggers.
+    filter: 50us
+    idle: 10ms
+    tolerance: 50%

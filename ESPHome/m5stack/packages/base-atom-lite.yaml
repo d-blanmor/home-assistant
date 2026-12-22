@@ -1,3 +1,15 @@
+esp32:  # https://esphome.io/components/esp32/
+  #board: wemos_d1_mini32
+  board: m5stack-atom
+  framework:
+    type: esp-idf  # This is important: the default "arduino" framework does not perform well.
+    sdkconfig_options:
+      # @grigi found in testing that these options resulted in better responsiveness.
+      # BLE 4.2 is supported by ALL ESP32 boards that have bluetooth, the original and derivatives.
+      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y
+      # Extend the watchdog timeout, so the device reboots if the device appears locked up for over 10 seconds.
+      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "10"
+
 light:  # https://esphome.io/components/light/
   - platform: esp32_rmt_led_strip
     id: led

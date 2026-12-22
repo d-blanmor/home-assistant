@@ -1,11 +1,16 @@
 api:  # https://esphome.io/components/api/
+  id: api_component
   port: ${api_port}
   reboot_timeout: 0s
   encryption:
-    key: !secret api_key
+    key: ${api_key}
   on_client_connected:
     then:
       - logger.log: API Connected!
   on_client_disconnected:
     then:
       - logger.log: API Disconnected!
+
+ota:
+  - platform: http_request
+    id: ota_http_request

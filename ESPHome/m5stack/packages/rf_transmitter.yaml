@@ -1,0 +1,14 @@
+remote_transmitter:
+  - id: rf_transmitter
+    pin:
+      number: ${RF_TX_PIN}
+    # OOK modulation for RF433 — keep duty at 100%
+    carrier_duty_percent: 100%
+    non_blocking: true
+
+radio_frequency:
+  - id: rf_proxy_transmitter
+    platform: ir_rf_proxy
+    name: 433MHz RF Transmitter
+    frequency: 433.92MHz
+    remote_transmitter_id: rf_transmitter

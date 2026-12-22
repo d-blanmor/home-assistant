@@ -1,0 +1,46 @@
+esp32:
+  board: esp32dev
+  variant: esp32
+  flash_size: 8MB
+  flash_mode: dio
+  framework:
+    type: esp-idf
+    version: recommended
+    sdkconfig_options:
+      # @grigi found in testing that these options resulted in better responsiveness.
+      # BLE 4.2 is supported by ALL ESP32 boards that have bluetooth, the original and derivatives.
+      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y
+      # Extend the watchdog timeout, so the device reboots if the device appears locked up for over 10 seconds.
+      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "10"
+
+preferences:
+  id: preferences_component
+  flash_write_interval: 1min
+
+#dashboard_import:
+  #package_import_url: github://athom-tech/esp32-configs/athom-rf-ir-remote.yaml
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: ${Button_PIN}
+      mode:
+        input: true
+      inverted: true
+    name: "Button"
+    disabled_by_default: true
+    id: power_button
+    filters:
+      - delayed_on_off: 20ms
+    on_multi_click:
+      - timing:
+          - ON for at least 4s
+        then:
+          - button.press: Reset
+
+light:
+  - platform: status_led
+    name: "Status LED"
+    id: blue_led
+    disabled_by_default: true
+    pin: ${LED_PIN}

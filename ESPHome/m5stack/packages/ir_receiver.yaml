@@ -1,0 +1,16 @@
+infrared:
+  - id: ir_proxy_receiver
+    platform: ir_rf_proxy
+    name: "IR Proxy Receiver"
+    receiver_frequency: 38kHz
+    remote_receiver_id: ir_receiver
+
+remote_receiver:
+  - id: ir_receiver
+    pin:
+      number: ${IR_RX_PIN}
+      inverted: true
+    dump: all
+    #dump: raw    tolerance: 25%
+    idle: 65500us
+    clock_resolution: "500000"

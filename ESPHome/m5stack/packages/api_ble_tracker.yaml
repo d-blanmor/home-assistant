@@ -1,8 +1,9 @@
 api:  # https://esphome.io/components/api/
+  id: api_component
   port: ${api_port}
   reboot_timeout: 0s
   encryption:
-    key: !secret api_key
+    key: ${api_key}
   on_client_connected:
     then:
       # This ensures BLE scanning only happens after the wifi is up and 
@@ -24,3 +25,11 @@ api:  # https://esphome.io/components/api/
         - logger.log: 
             format: "Client %s disconnected from API with IP %s"
             args: ["client_info.c_str()", "client_address.c_str()"]
+
+ota:
+  - platform: http_request
+    id: ota_http_request
+    on_begin:
+      - ble.disable:
+    on_error:
+      - ble.enable:

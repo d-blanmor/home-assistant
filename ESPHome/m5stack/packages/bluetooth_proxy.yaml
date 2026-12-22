@@ -1,3 +1,8 @@
 bluetooth_proxy:  # https://esphome.io/components/bluetooth_proxy/
+  id: bluetooth_proxy_component
   active: ${proxy_enable_outbound}  # allows outbound connections from HA to devices.
   connection_slots: ${proxy_connection_slots}
+
+improv_ble:
+  id: improv_ble_component
+  authorizer: none

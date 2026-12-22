@@ -5,7 +5,7 @@ update:
   #   update_interval defaults to 6h (how often it checks, not installs)
   - platform: http_request
     id: update_http_request
-    name: Firmware Update
+    name: "Firmware Update"
     source: ${firmware_manifest_url}
 
 button:

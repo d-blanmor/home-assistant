@@ -1,34 +1,22 @@
 remote_transmitter:
-  - id: ir_tx
-    pin: ${IR_PIN}
+  - id: ir_transmitter
+    pin:
+      number: ${IR_TX_PIN}
+      inverted: false
     carrier_duty_percent: 50%
     non_blocking: true
 
-# Only if a receiver module is connected.
-#remote_receiver:
-#  - id: ir_rx
-#    pin: GPIOXX
-#    dump: raw
-
 infrared:
   - platform: ir_rf_proxy
-    name: "Atom Echo IR"
-    id: ir_proxy_tx
-    remote_transmitter_id: ir_tx
-
-  # Only if a receiver module is connected.
-  #- platform: ir_rf_proxy
-  #  name: "Atom Echo IR RX"
-  #  id: ir_proxy_rx
-  #  remote_receiver_id: ir_rx
-  #  receiver_frequency: 38kHz
-
+    name: "IR Proxy Transmitter"
+    id: ir_proxy_transmitter
+    remote_transmitter_id: ir_transmitter
 
 # ---------- Controls ----------
 select:
-  - platform: template
+  - id: ir_protocol
+    platform: template
     name: "IR Protocol"
-    id: ir_protocol
     icon: mdi:remote
     options:
       - "NEC"
@@ -107,7 +95,7 @@ script:
             lambda: 'return id(ir_protocol).current_option() == "NEC";'
           then:
             - remote_transmitter.transmit_nec:
-                transmitter_id: ir_tx
+                transmitter_id: ir_transmitter
                 address: !lambda 'return (uint16_t) id(ir_address).state;'
                 command: !lambda 'return (uint16_t) id(ir_command).state;'
       - if:
@@ -115,14 +103,14 @@ script:
             lambda: 'return id(ir_protocol).current_option() == "Samsung";'
           then:
             - remote_transmitter.transmit_samsung:
-                transmitter_id: ir_tx
+                transmitter_id: ir_transmitter
                 data: !lambda 'return ((uint32_t) id(ir_address).state << 16) | (uint32_t) id(ir_command).state;'
       - if:
           condition:
             lambda: 'return id(ir_protocol).current_option() == "LG";'
           then:
             - remote_transmitter.transmit_lg:
-                transmitter_id: ir_tx
+                transmitter_id: ir_transmitter
                 data: !lambda 'return ((uint32_t) id(ir_address).state << 16) | (uint32_t) id(ir_command).state;'
                 nbits: 28
       - if:
@@ -130,7 +118,7 @@ script:
             lambda: 'return id(ir_protocol).current_option() == "Sony";'
           then:
             - remote_transmitter.transmit_sony:
-                transmitter_id: ir_tx
+                transmitter_id: ir_transmitter
                 data: !lambda 'return (uint32_t) id(ir_command).state;'
                 nbits: 12
       - if:
@@ -138,7 +126,7 @@ script:
             lambda: 'return id(ir_protocol).current_option() == "RC5";'
           then:
             - remote_transmitter.transmit_rc5:
-                transmitter_id: ir_tx
+                transmitter_id: ir_transmitter
                 address: !lambda 'return (uint8_t) id(ir_address).state;'
                 command: !lambda 'return (uint8_t) id(ir_command).state;'
       - if:
@@ -146,7 +134,7 @@ script:
             lambda: 'return id(ir_protocol).current_option() == "RC6";'
           then:
             - remote_transmitter.transmit_rc6:
-                transmitter_id: ir_tx
+                transmitter_id: ir_transmitter
                 address: !lambda 'return (uint8_t) id(ir_address).state;'
                 command: !lambda 'return (uint8_t) id(ir_command).state;'
 
