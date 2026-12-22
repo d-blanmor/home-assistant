@@ -4,7 +4,7 @@ substitutions:
   friendly_name: "Athom RF IR Remote"
   comment: "athom esp32 RF433 IR Remote"
   room: ""
-  min_version: "2026.11.0"
+  #min_version: "2026.11.0"
   ### Project ###
   project_name: "d-blanmor.esphome-m5stack"  #"China Athom Technology.Athom RF IR Remote"
   # Projection version denotes the release version of the yaml file, allowing checking of deployed vs latest version
