@@ -80,4 +80,4 @@ packages:
       - ESPHome/m5stack/packages/api_ble_tracker.yaml 
       - ESPHome/m5stack/packages/ble_tracker.yaml
       # irtransmitter adds the ability to use the device as an IR transmitter.
-      - ESPHome/m5stack/packages/ir_transmitter.yaml
+      #- ESPHome/m5stack/packages/ir_transmitter.yaml

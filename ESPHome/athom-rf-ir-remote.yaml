@@ -73,18 +73,18 @@ packages:
       # update adds the ability to check for updates and perform OTA updates.
       #- ESPHome/m5stack/packages/update.yaml
       # mqtt adds the connectivity of the device to MQTT broker, and the ability to publish events to MQTT topics.
-      #- ESPHome/m5stack/packages/mqtt.yaml
+      - ESPHome/m5stack/packages/mqtt.yaml
       # API service for the device.
       #- ESPHome/m5stack/packages/api_base.yaml
-      - ESPHome/m5stack/packages/api_ble_tracker.yaml 
-      # Bluetooth Proxy functionality.
-      - ESPHome/m5stack/packages/bluetooth_proxy.yaml
       # BLE Tracker functionality.
       # If to be enabled, uncomment api_ble_tracker and comment api_base above since both are incompatible.
       - ESPHome/m5stack/packages/ble_tracker.yaml
+      - ESPHome/m5stack/packages/api_ble_tracker.yaml 
+      # Bluetooth Proxy functionality.
+      - ESPHome/m5stack/packages/bluetooth_proxy.yaml
       # irtransmitter adds the ability to use the device as an IR transmitter.
       - ESPHome/m5stack/packages/ir_receiver.yaml
       - ESPHome/m5stack/packages/ir_transmitter.yaml
       - ESPHome/m5stack/packages/rf_receiver.yaml
       - ESPHome/m5stack/packages/rf_transmitter.yaml
-      - ESPHome/m5stack/packages/ext-flash-comp.yaml
+      #- ESPHome/m5stack/packages/ext-flash-comp.yaml
